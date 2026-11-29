@@ -1,0 +1,158 @@
+@page "/sala"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using TwoWatch.Rooms
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject AuthenticationStateProvider Auth
+
+<PageTitle>TwoWatch · Sala</PageTitle>
+
+<header class="mm-header">
+    <div class="mm-header__inner">
+        <a class="mm-logo" href="/sala">
+            <svg aria-hidden="true" width="40" height="28" viewBox="0 0 40 28" fill="none" stroke="#B8436B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12 C14 4 4 2 4 9 C4 16 14 15 20 12 Z"/><path d="M20 12 C26 4 36 2 36 9 C36 16 26 15 20 12 Z"/><path d="M18 13 L12 26"/><path d="M22 13 L28 26"/><circle cx="20" cy="12" r="2.6" fill="#B8436B"/></svg>
+            <span>TwoWatch</span>
+        </a>
+        <form class="mm-search" @onsubmit="AddVideo" @onsubmit:preventDefault>
+            <label for="q" class="sr-only">Enlace de YouTube</label>
+            <input id="q" type="text" placeholder="Pega un enlace de YouTube…" @bind="url" @bind:event="oninput"
+                   aria-invalid="@(error is null ? "false" : "true")" />
+            <button type="submit">Añadir</button>
+        </form>
+        <div class="mm-who">
+            <span class="mm-pill" title="En la sala"><span class="mm-dot"></span>@string.Join(" · ", snap.Online)</span>
+            <form method="post" action="/salir"><AntiforgeryToken /><button type="submit" class="mm-btn mm-btn--ghost mm-btn--sm">Salir</button></form>
+        </div>
+    </div>
+</header>
+
+<main class="mm-main">
+    <section class="mm-stage">
+        <div class="mm-frame">
+            <div class="mm-screen">
+                <div id="yt-host" class="mm-yt"></div>
+                @if (snap.VideoId is null)
+                {
+                    <div class="mm-empty">
+                        <span class="mm-script">para luego</span>
+                        <span>Pega un enlace arriba para empezar</span>
+                    </div>
+                }
+            </div>
+        </div>
+        @if (error is not null) { <span class="mm-error" role="alert">@error</span> }
+        @if (needsTap) { <span class="mm-notice" role="status">Tu navegador bloqueó el sonido automático: el vídeo va sin sonido. Pulsa el icono de volumen del reproductor para activarlo.</span> }
+        <div>
+            <span class="mm-label">Viendo juntos ahora</span>
+            <h1>@(snap.VideoId is null ? "Aún no hay vídeo" : $"Vídeo {snap.Index + 1} de {snap.Queue.Length}")</h1>
+        </div>
+        <div class="mm-actions">
+            <button type="button" class="mm-heart" @onclick='() => Call("SendHeart")'>♥ Mandar un corazón</button>
+            <button type="button" class="mm-btn mm-btn--secondary" @onclick='() => Call("Next")' disabled="@(snap.Queue.Length < 2)">Siguiente vídeo</button>
+        </div>
+        @if (toast is not null) { <div class="mm-toast" role="status">@toast</div> }
+    </section>
+
+    <aside class="mm-aside">
+        <div class="mm-panel">
+            <div class="mm-panel__head"><h2>Nuestra lista</h2><span class="mm-script">para luego</span></div>
+            @if (snap.Queue.Length == 0)
+            {
+                <span class="mm-muted">Todavía no hay nada. ¡Añade el primero!</span>
+            }
+            else
+            {
+                <ul class="mm-queue">
+                    @for (var i = 0; i < snap.Queue.Length; i++)
+                    {
+                        var n = i;
+                        <li><button type="button" aria-pressed="@(n == snap.Index ? "true" : "false")" @onclick='() => Call("Select", n)'>
+                            <img src="https://i.ytimg.com/vi/@snap.Queue[n]/default.jpg" alt="" width="64" height="48" loading="lazy" referrerpolicy="no-referrer" />
+                            <span>Vídeo @(n + 1)</span></button></li>
+                    }
+                </ul>
+            }
+        </div>
+
+        <div class="mm-panel mm-panel--lavanda">
+            <h2>Notitas</h2>
+            @foreach (var n in snap.Notes)
+            {
+                <div class="mm-note @(n.Name == me ? "mm-note--me" : "")"><strong>@n.Name</strong> @n.Text</div>
+            }
+            <form class="mm-notebox" @onsubmit="SendNote" @onsubmit:preventDefault>
+                <label for="nota" class="sr-only">Escribe una notita</label>
+                <input id="nota" type="text" maxlength="200" placeholder="Escribe una notita…" @bind="note" @bind:event="oninput" />
+                <button type="submit" aria-label="Enviar notita">→</button>
+            </form>
+        </div>
+    </aside>
+</main>
+
+@code {
+    private IJSObjectReference? module;
+    private DotNetObjectReference<Sala>? self;
+    private RoomSnapshot snap = new(0, [], -1, false, 0, [], []);
+    private string me = "";
+    private string url = "", note = "";
+    private string? error, toast;
+    private bool needsTap;
+
+    protected override async Task OnInitializedAsync()
+    {
+        me = (await Auth.GetAuthenticationStateAsync()).User.Identity?.Name ?? "";
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        self = DotNetObjectReference.Create(this);
+        module = await JS.InvokeAsync<IJSObjectReference>("import", "./sala.js");
+        await module.InvokeVoidAsync("start", self, "yt-host");
+    }
+
+    private async Task Call(string method, params object[] args) =>
+        await module!.InvokeVoidAsync("invoke", [method, .. args]);
+
+    private async Task AddVideo()
+    {
+        var ok = module is not null && await module.InvokeAsync<bool>("invoke", "AddVideo", url);
+        error = ok ? null : "Uy, ese enlace no parece de YouTube. ¿Lo revisamos?";
+        if (ok) url = "";
+    }
+
+    private async Task SendNote()
+    {
+        if (string.IsNullOrWhiteSpace(note)) return;
+        await Call("SendNote", note);
+        note = "";
+    }
+
+    [JSInvokable] public Task OnState(RoomSnapshot s) => InvokeAsync(() => { snap = s; StateHasChanged(); });
+    [JSInvokable] public Task OnNote(Note n) => InvokeAsync(() =>
+    {
+        snap = snap with { Notes = [.. snap.Notes, n] };
+        StateHasChanged();
+    });
+    [JSInvokable] public Task OnHeart(string name) => InvokeAsync(async () =>
+    {
+        toast = $"♥ {name} te manda un corazón";
+        StateHasChanged();
+        await Task.Delay(3000);
+        toast = null;
+        StateHasChanged();
+    });
+    [JSInvokable] public Task OnNeedsTap(bool value) => InvokeAsync(() => { needsTap = value; StateHasChanged(); });
+
+    public async ValueTask DisposeAsync()
+    {
+        if (module is not null)
+        {
+            try { await module.InvokeVoidAsync("stop"); await module.DisposeAsync(); }
+            catch (JSDisconnectedException) { }
+        }
+        self?.Dispose();
+    }
+}

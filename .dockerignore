@@ -1,0 +1,10 @@
+**/bin
+**/obj
+.git
+.claude
+.vs
+*.md
+Dockerfile
+compose.yaml
+.env
+**/data

@@ -1,0 +1,152 @@
+// Sincronización con el reproductor de YouTube mediante SignalR.
+//
+// Cómo distinguimos "un clic tuyo" de "un comando remoto que acabamos de aplicar":
+// al aplicar un comando remoto anotamos qué evento del reproductor esperamos (play/pause)
+// y lo ignoramos UNA vez. Todo lo demás se considera una acción del usuario y se envía.
+let connection, player, dotnet, timer;
+let expected = null, expectedUntil = 0;   // evento programático pendiente de ignorar
+let quietUntil = 0;                       // el detector de saltos calla tras aplicar algo remoto
+let desired = null; // estado que pide la sala; se borra cuando el usuario actúa
+let currentRev = -1, pauseAfterLoad = false, mutedByUs = false, lastT = 0;
+
+const now = () => Date.now();
+const S = { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 };
+
+function expect(kind, ms = 4000) { expected = kind; expectedUntil = now() + ms; }
+function quiet(ms = 1500) { quietUntil = now() + ms; }
+
+function loadYT() {
+  if (window.YT?.Player) return Promise.resolve();
+  return new Promise(res => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { prev?.(); res(); };
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(s);
+  });
+}
+
+function send(isPlaying, t) {
+  desired = null;
+  if (connection?.state === 'Connected') connection.invoke('SetPlayback', isPlaying, t).catch(() => {});
+}
+
+// Si el navegador bloquea el play automático, reintenta en silencio (siempre permitido).
+function ensurePlaying() {
+  setTimeout(() => {
+    const st = player.getPlayerState();
+    if (st !== S.PLAYING && st !== S.BUFFERING && expected !== 'pause') {
+      mutedByUs = true; expect('play'); player.mute(); player.playVideo();
+      dotnet.invokeMethodAsync('OnNeedsTap', true);
+    }
+  }, 1800);
+}
+
+function applyPlayback(isPlaying, pos) {
+  if (!player?.seekTo) return;
+  const st = player.getPlayerState();
+  quiet();
+  if (Math.abs(player.getCurrentTime() - pos) > 1) {
+    player.seekTo(pos, true);
+    lastT = pos;
+    if (expected === null) expect(isPlaying ? 'play' : 'pause', 1500);
+  }
+  desired = isPlaying;
+  if (isPlaying) {
+    if (st !== S.PLAYING) { expect('play'); player.playVideo(); ensurePlaying(); }
+  } else if (st === S.PLAYING || st === S.BUFFERING) {
+    expect('pause'); player.pauseVideo();
+    // Si el seek deja el reproductor "cargando", pausar puede perderse: reintenta.
+    desired = false;
+    setTimeout(() => { if (desired === false && player.getPlayerState() !== S.PAUSED) player.pauseVideo(); }, 1200);
+  }
+}
+
+function applySnapshot(s, force = false) {
+  const id = s.queue[s.index] ?? null;
+  if (!player?.loadVideoById || !id) return;
+  // Solo se recarga al cambiar de vídeo (rev). Cambios de presencia no tocan el reproductor.
+  if (!force && s.rev === currentRev) return;
+  currentRev = s.rev;
+  quiet(2500);
+  pauseAfterLoad = !s.isPlaying;
+  expect('play', 8000);
+  player.loadVideoById({ videoId: id, startSeconds: s.position });
+  lastT = s.position;
+  if (s.isPlaying) ensurePlaying();
+}
+
+function onStateChange(e) {
+  const st = e.data;
+  if (st !== S.PLAYING && st !== S.PAUSED) return; // buffering, cued, etc. no cuentan
+  const kind = st === S.PLAYING ? 'play' : 'pause';
+
+  if (expected && now() < expectedUntil) {
+    const mine = expected === kind;
+    expected = null;
+    if (mine) {
+      // Era el evento de un comando remoto. Si venía de una carga en pausa, pausamos ahora.
+      if (kind === 'play' && pauseAfterLoad) { pauseAfterLoad = false; expect('pause'); player.pauseVideo(); }
+      return;
+    }
+    // Otro evento distinto al esperado: el usuario actuó mientras tanto. Se envía.
+  }
+  expected = null;
+  if (kind === 'play') pauseAfterLoad = false;
+  send(kind === 'play', player.getCurrentTime());
+}
+
+export async function start(ref, hostId) {
+  dotnet = ref;
+  await loadYT();
+
+  const host = document.getElementById(hostId);
+  const mount = document.createElement('div');
+  host.appendChild(mount);
+  player = await new Promise(res => {
+    const p = new YT.Player(mount, {
+      host: 'https://www.youtube-nocookie.com',
+      width: '100%', height: '100%',
+      playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+      events: { onReady: () => res(p), onStateChange },
+    });
+  });
+
+  // Detecta saltos del usuario en la barra de progreso y vigila el aviso de sonido.
+  timer = setInterval(() => {
+    const t = player.getCurrentTime?.() ?? 0, st = player.getPlayerState?.();
+    if (now() > quietUntil && Math.abs(t - lastT) > 2 && (st === S.PLAYING || st === S.PAUSED)) send(st === S.PLAYING, t);
+    lastT = t;
+    if (mutedByUs && !player.isMuted?.()) { mutedByUs = false; dotnet.invokeMethodAsync('OnNeedsTap', false); }
+  }, 500);
+
+  connection = new signalR.HubConnectionBuilder()
+    .withUrl('/hubs/sala')
+    .withAutomaticReconnect()
+    .build();
+
+  connection.on('State', s => { dotnet.invokeMethodAsync('OnState', s); applySnapshot(s); });
+  connection.on('Playback', applyPlayback);
+  connection.on('NoteAdded', n => dotnet.invokeMethodAsync('OnNote', n));
+  connection.on('Heart', name => dotnet.invokeMethodAsync('OnHeart', name));
+  connection.onreconnected(async () => {
+    const s = await connection.invoke('GetState');
+    dotnet.invokeMethodAsync('OnState', s);
+    applySnapshot(s, true);
+  });
+
+  await connection.start();
+  const s = await connection.invoke('GetState');
+  dotnet.invokeMethodAsync('OnState', s);
+  applySnapshot(s);
+}
+
+export function invoke(method, ...args) {
+  return connection.invoke(method, ...args);
+}
+
+export async function stop() {
+  clearInterval(timer);
+  try { await connection?.stop(); } catch {}
+  try { player?.destroy(); } catch {}
+}

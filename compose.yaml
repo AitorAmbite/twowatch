@@ -1,0 +1,19 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      TWOWATCH_ACCESS_CODE: ${TWOWATCH_ACCESS_CODE:?define TWOWATCH_ACCESS_CODE en .env}
+    volumes:
+      - data:/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  data:

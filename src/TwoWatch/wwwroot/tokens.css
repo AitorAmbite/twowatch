@@ -1,0 +1,94 @@
+/* Mimitos · sistema de diseño coquette
+   Tokens listos para usar en la web (CSS variables). */
+
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pinyon+Script&display=swap");
+
+:root {
+  /* Colores */
+  --mm-nata: #FFF8F6;          /* fondo de página */
+  --mm-algodon: #FBE3EA;       /* superficies, tarjetas */
+  --mm-rosa-lazo: #F4B6C8;     /* botón principal, bordes */
+  --mm-frambuesa: #B8436B;     /* acento, enlaces, iconos */
+  --mm-ciruela: #5A2340;       /* texto principal */
+  --mm-malva: #8A5A6E;         /* texto secundario */
+  --mm-lavanda: #E6DCF5;
+  --mm-menta: #D7F0E3;
+  --mm-menta-texto: #1F4D37;
+  --mm-menta-punto: #2F7A55;
+  --mm-cielito: #D6E8F7;
+  --mm-mantequilla: #FFF1C9;
+  --mm-blanco: #FFFFFF;
+
+  /* Tipografía */
+  --mm-font-display: "Nunito", system-ui, sans-serif;
+  --mm-font-body: "Nunito", system-ui, sans-serif;
+  --mm-font-script: "Pinyon Script", cursive; /* solo adorno, máx. 4 palabras */
+
+  --mm-text-display: 64px;
+  --mm-text-title: 36px;
+  --mm-text-subtitle: 20px;
+  --mm-text-body: 16px;
+  --mm-text-label: 12px;   /* mayúsculas, letter-spacing 0.12em, peso 800 */
+  --mm-text-script: 40px;
+
+  /* Espaciado */
+  --mm-space-1: 4px;
+  --mm-space-2: 8px;
+  --mm-space-3: 12px;
+  --mm-space-4: 16px;
+  --mm-space-5: 24px;
+  --mm-space-6: 32px;
+  --mm-space-7: 48px;
+
+  /* Esquinas */
+  --mm-radius-sm: 12px;
+  --mm-radius-md: 20px;
+  --mm-radius-lg: 28px;
+  --mm-radius-pill: 999px;
+
+  /* Sombras y bordes */
+  --mm-shadow-soft: 0 10px 28px rgba(184, 67, 107, 0.14);
+  --mm-shadow-float: 0 10px 28px rgba(184, 67, 107, 0.18);
+  --mm-border: 1.5px solid var(--mm-algodon);
+  --mm-border-strong: 2px solid var(--mm-rosa-lazo);
+  --mm-stitch: 2px dashed var(--mm-rosa-lazo); /* borde tipo puntada */
+}
+
+body {
+  margin: 0;
+  background: var(--mm-nata);
+  color: var(--mm-ciruela);
+  font-family: var(--mm-font-body);
+}
+
+a { color: var(--mm-frambuesa); }
+a:hover { color: var(--mm-ciruela); }
+
+/* Botones */
+.mm-btn {
+  height: 48px;
+  padding: 0 26px;
+  border-radius: var(--mm-radius-pill);
+  font: 700 16px var(--mm-font-body);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mm-btn--primary { border: none; background: var(--mm-rosa-lazo); color: var(--mm-ciruela); font-weight: 800; box-shadow: 0 8px 20px rgba(184, 67, 107, 0.18); }
+.mm-btn--strong  { border: none; background: var(--mm-frambuesa); color: var(--mm-blanco); font-weight: 800; }
+.mm-btn--secondary { border: var(--mm-border-strong); background: var(--mm-nata); color: var(--mm-ciruela); }
+.mm-btn--ghost { border: none; background: transparent; color: var(--mm-frambuesa); text-decoration: underline; text-underline-offset: 4px; }
+.mm-btn:disabled { border: var(--mm-stitch); background: var(--mm-nata); color: var(--mm-malva); cursor: not-allowed; box-shadow: none; }
+
+/* Chips */
+.mm-chip { height: 40px; padding: 0 18px; border-radius: var(--mm-radius-pill); border: 2px solid var(--mm-algodon); background: var(--mm-blanco); color: var(--mm-ciruela); font: 700 15px var(--mm-font-body); cursor: pointer; }
+.mm-chip[aria-pressed="true"] { border-color: var(--mm-frambuesa); background: var(--mm-rosa-lazo); }
+
+/* Campos */
+.mm-input { height: 52px; box-sizing: border-box; padding: 0 20px; background: var(--mm-nata); border: var(--mm-border-strong); border-radius: var(--mm-radius-pill); font: 16px var(--mm-font-body); color: var(--mm-ciruela); }
+.mm-input::placeholder { color: var(--mm-malva); }
+.mm-input[aria-invalid="true"] { border-color: var(--mm-frambuesa); }
+
+/* Tarjeta */
+.mm-card { background: var(--mm-blanco); border-radius: var(--mm-radius-lg); box-shadow: var(--mm-shadow-soft); overflow: hidden; }

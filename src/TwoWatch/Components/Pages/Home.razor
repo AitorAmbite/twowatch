@@ -1,0 +1,43 @@
+@page "/"
+@inject NavigationManager Nav
+
+<PageTitle>TwoWatch</PageTitle>
+
+<main class="mm-gate">
+    <div class="mm-gate__card">
+        <a class="mm-logo" href="/">
+            <svg aria-hidden="true" width="40" height="28" viewBox="0 0 40 28" fill="none" stroke="#B8436B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12 C14 4 4 2 4 9 C4 16 14 15 20 12 Z"/><path d="M20 12 C26 4 36 2 36 9 C36 16 26 15 20 12 Z"/><path d="M18 13 L12 26"/><path d="M22 13 L28 26"/><circle cx="20" cy="12" r="2.6" fill="#B8436B"/></svg>
+            <span>TwoWatch</span>
+        </a>
+        <span class="mm-script">bienvenida</span>
+        <form method="post" action="/acceso" class="mm-form">
+            <AntiforgeryToken />
+            <div class="mm-field">
+                <label for="name">¿Cómo te llamas?</label>
+                <input id="name" name="name" class="mm-input" type="text" maxlength="20" required autocomplete="nickname" />
+            </div>
+            <div class="mm-field">
+                <label for="code">Código de acceso</label>
+                <input id="code" name="code" class="mm-input" type="password" maxlength="64" required
+                       autocomplete="off" aria-invalid="@(Error ? "true" : "false")" aria-describedby="code-err" />
+                @if (Error)
+                {
+                    <span id="code-err" class="mm-error" role="alert">Uy, ese código no es correcto. ¿Lo revisamos?</span>
+                }
+            </div>
+            <button type="submit" class="mm-btn mm-btn--strong">Entrar a la sala</button>
+        </form>
+    </div>
+</main>
+
+@code {
+    [SupplyParameterFromQuery(Name = "error")] public string? ErrorFlag { get; set; }
+    [CascadingParameter] private Task<Microsoft.AspNetCore.Components.Authorization.AuthenticationState>? Auth { get; set; }
+    private bool Error => ErrorFlag is not null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Auth is not null && (await Auth).User.Identity?.IsAuthenticated == true)
+            Nav.NavigateTo("/sala");
+    }
+}

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mimitos · Fundamentos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&amp;family=Nunito:wght@400;600;700;800&amp;family=Pinyon+Script&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#B8436B}a:hover{color:#5A2340}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1880px; box-sizing: border-box; padding: 72px; background: #FFF8F6; color: #5A2340; font-family: 'Nunito', system-ui, sans-serif; display: flex; flex-direction: column; gap: 56px">
+
+  <header style="display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 32px; border-bottom: 2px dashed #F4B6C8">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <svg aria-hidden="true" width="56" height="40" viewBox="0 0 40 28" fill="none" stroke="#B8436B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12 C14 4 4 2 4 9 C4 16 14 15 20 12 Z"/><path d="M20 12 C26 4 36 2 36 9 C36 16 26 15 20 12 Z"/><path d="M18 13 L12 26"/><path d="M22 13 L28 26"/><circle cx="20" cy="12" r="2.6" fill="#B8436B"/></svg>
+        <h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 72px; line-height: 1; letter-spacing: -0.01em">Mimitos</h1>
+      </div>
+      <p style="margin: 0; font-size: 18px; color: #8A5A6E">Sistema de diseño para ver vídeos de YouTube juntitos · coquette en tonos pastel</p>
+    </div>
+    <span style="font-family: 'Pinyon Script', cursive; font-size: 44px; color: #B8436B; line-height: 1">hecho con cariño</span>
+  </header>
+
+  <section style="display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; align-items: baseline; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 40px">Paleta</h2>
+      <span style="font-size: 15px; color: #8A5A6E">Fondos de nata, rosas de lazo y un toque frambuesa para lo importante</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 24px; background: #FFF8F6; border: 1.5px solid #F4B6C8"></div><strong style="font-size: 16px">Nata</strong><span style="font-size: 13px; color: #8A5A6E">#FFF8F6 · fondo de página</span></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 24px; background: #FBE3EA"></div><strong style="font-size: 16px">Algodón de azúcar</strong><span style="font-size: 13px; color: #8A5A6E">#FBE3EA · superficies, tarjetas</span></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 24px; background: #F4B6C8"></div><strong style="font-size: 16px">Rosa lazo</strong><span style="font-size: 13px; color: #8A5A6E">#F4B6C8 · botón principal, bordes</span></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 24px; background: #B8436B"></div><strong style="font-size: 16px">Frambuesa</strong><span style="font-size: 13px; color: #8A5A6E">#B8436B · acento, enlaces, iconos</span></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 24px; background: #5A2340"></div><strong style="font-size: 16px">Ciruela</strong><span style="font-size: 13px; color: #8A5A6E">#5A2340 · texto principal</span></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 24px; background: #E6DCF5"></div><strong style="font-size: 16px">Lavanda</strong><span style="font-size: 13px; color: #8A5A6E">#E6DCF5 · música, avatar de ella</span></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 24px; background: #D7F0E3"></div><strong style="font-size: 16px">Menta</strong><span style="font-size: 13px; color: #8A5A6E">#D7F0E3 · en línea, éxito</span></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 24px; background: #D6E8F7"></div><strong style="font-size: 16px">Cielito</strong><span style="font-size: 13px; color: #8A5A6E">#D6E8F7 · información, tu avatar</span></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 24px; background: #FFF1C9"></div><strong style="font-size: 16px">Mantequilla</strong><span style="font-size: 13px; color: #8A5A6E">#FFF1C9 · avisos suaves, favoritos</span></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 24px; background: #8A5A6E"></div><strong style="font-size: 16px">Malva</strong><span style="font-size: 13px; color: #8A5A6E">#8A5A6E · texto secundario</span></div>
+    </div>
+    <p style="margin: 0; font-size: 14px; color: #8A5A6E">Contraste: ciruela sobre rosa lazo 7:1, malva sobre nata 5,3:1, blanco sobre frambuesa 7,4:1. Los pasteles nunca llevan texto blanco.</p>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; align-items: baseline; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 40px">Tipografía</h2>
+      <span style="font-size: 15px; color: #8A5A6E">Cormorant Garamond para títulos, Nunito para leer, Pinyon Script solo para adornar</span>
+    </div>
+    <div style="display: flex; flex-direction: column; background: #FFFFFF; border-radius: 28px; border: 1.5px solid #FBE3EA; padding: 8px 32px">
+      <div style="display: flex; align-items: baseline; gap: 32px; padding: 20px 0; border-bottom: 1.5px dashed #FBE3EA"><span style="width: 170px; flex-shrink: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #8A5A6E">Display · 64</span><span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 64px; line-height: 1.05">Nuestra peli de esta noche</span></div>
+      <div style="display: flex; align-items: baseline; gap: 32px; padding: 20px 0; border-bottom: 1.5px dashed #FBE3EA"><span style="width: 170px; flex-shrink: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #8A5A6E">Título · 36</span><span style="font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 36px; line-height: 1.15">Lista para ver juntitos</span></div>
+      <div style="display: flex; align-items: baseline; gap: 32px; padding: 20px 0; border-bottom: 1.5px dashed #FBE3EA"><span style="width: 170px; flex-shrink: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #8A5A6E">Subtítulo · 20</span><span style="font-weight: 700; font-size: 20px">Vídeos guardados para el domingo</span></div>
+      <div style="display: flex; align-items: baseline; gap: 32px; padding: 20px 0; border-bottom: 1.5px dashed #FBE3EA"><span style="width: 170px; flex-shrink: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #8A5A6E">Cuerpo · 16</span><span style="font-size: 16px; line-height: 1.6; max-width: 680px">Pega un enlace de YouTube y el vídeo se reproduce a la vez en las dos pantallas. Pausas tú, pausa ella.</span></div>
+      <div style="display: flex; align-items: baseline; gap: 32px; padding: 20px 0; border-bottom: 1.5px dashed #FBE3EA"><span style="width: 170px; flex-shrink: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #8A5A6E">Etiqueta · 12</span><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #B8436B">Viendo juntos ahora</span></div>
+      <div style="display: flex; align-items: baseline; gap: 32px; padding: 20px 0"><span style="width: 170px; flex-shrink: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #8A5A6E">Adorno · 40</span><span style="font-family: 'Pinyon Script', cursive; font-size: 40px; color: #B8436B; line-height: 1.1">para ti, con mimitos</span><span style="font-size: 13px; color: #8A5A6E">máx. 4 palabras, nunca en botones</span></div>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 16px; background: #FBE3EA; border-radius: 28px; padding: 28px">
+      <h3 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 28px">Esquinas</h3>
+      <div style="display: flex; gap: 12px; align-items: flex-end">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><div style="width: 56px; height: 56px; background: #FFF8F6; border-radius: 12px"></div><span style="font-size: 12px">12</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><div style="width: 56px; height: 56px; background: #FFF8F6; border-radius: 20px"></div><span style="font-size: 12px">20</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><div style="width: 56px; height: 56px; background: #FFF8F6; border-radius: 28px"></div><span style="font-size: 12px">28</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><div style="width: 88px; height: 40px; background: #FFF8F6; border-radius: 999px"></div><span style="font-size: 12px">píldora</span></div>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5">Nada es recto: chips y botones en píldora, tarjetas a 20–28.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 16px; background: #E6DCF5; border-radius: 28px; padding: 28px">
+      <h3 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 28px">Sombra y costura</h3>
+      <div style="display: flex; gap: 16px">
+        <div style="width: 96px; height: 72px; background: #FFFFFF; border-radius: 20px; box-shadow: 0 10px 28px rgba(184, 67, 107, 0.18)"></div>
+        <div style="width: 96px; height: 72px; background: #FFF8F6; border-radius: 20px; border: 2px dashed #B8436B"></div>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5">Sombra rosada suave para lo que flota. Borde discontinuo tipo puntada para separar y enmarcar.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 16px; background: #D7F0E3; border-radius: 28px; padding: 28px">
+      <h3 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 28px">Espaciado</h3>
+      <div style="display: flex; gap: 8px; align-items: flex-end">
+        <div style="width: 4px; height: 4px; background: #5A2340; border-radius: 2px"></div>
+        <div style="width: 8px; height: 8px; background: #5A2340; border-radius: 3px"></div>
+        <div style="width: 12px; height: 12px; background: #5A2340; border-radius: 4px"></div>
+        <div style="width: 16px; height: 16px; background: #5A2340; border-radius: 5px"></div>
+        <div style="width: 24px; height: 24px; background: #5A2340; border-radius: 7px"></div>
+        <div style="width: 32px; height: 32px; background: #5A2340; border-radius: 9px"></div>
+        <div style="width: 48px; height: 48px; background: #5A2340; border-radius: 12px"></div>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5">Escala 4 · 8 · 12 · 16 · 24 · 32 · 48. Mucho aire: lo mono respira.</p>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; align-items: baseline; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 40px">Motivos</h2>
+      <span style="font-size: 15px; color: #8A5A6E">Iconos de trazo fino y redondeado, 1,8 px, en frambuesa</span>
+    </div>
+    <div style="display: flex; gap: 20px">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; width: 132px; padding: 20px 0; background: #FFFFFF; border-radius: 24px; border: 1.5px solid #FBE3EA">
+        <svg aria-hidden="true" width="48" height="34" viewBox="0 0 40 28" fill="none" stroke="#B8436B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12 C14 4 4 2 4 9 C4 16 14 15 20 12 Z"/><path d="M20 12 C26 4 36 2 36 9 C36 16 26 15 20 12 Z"/><path d="M18 13 L12 26"/><path d="M22 13 L28 26"/><circle cx="20" cy="12" r="2.6" fill="#B8436B"/></svg>
+        <span style="font-size: 13px; font-weight: 700">Lazo</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; width: 132px; padding: 20px 0; background: #FFFFFF; border-radius: 24px; border: 1.5px solid #FBE3EA">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B8436B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        <span style="font-size: 13px; font-weight: 700">Corazón</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; width: 132px; padding: 20px 0; background: #FFFFFF; border-radius: 24px; border: 1.5px solid #FBE3EA">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B8436B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L13.8 10.2 L21 12 L13.8 13.8 L12 21 L10.2 13.8 L3 12 L10.2 10.2 Z"/></svg>
+        <span style="font-size: 13px; font-weight: 700">Destello</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; width: 132px; padding: 20px 0; background: #FFFFFF; border-radius: 24px; border: 1.5px solid #FBE3EA">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B8436B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5 L16 12 L10 15.5 Z" fill="#B8436B"/></svg>
+        <span style="font-size: 13px; font-weight: 700">Reproducir</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; width: 132px; padding: 20px 0; background: #FFFFFF; border-radius: 24px; border: 1.5px solid #FBE3EA">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B8436B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>
+        <span style="font-size: 13px; font-weight: 700">Notita</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; width: 132px; padding: 20px 0; background: #FFFFFF; border-radius: 24px; border: 1.5px solid #FBE3EA">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B8436B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11M4 12h11M4 17h7"/><path d="M18 14v6M15 17h6"/></svg>
+        <span style="font-size: 13px; font-weight: 700">A la lista</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; width: 132px; padding: 20px 0; background: #FFFFFF; border-radius: 24px; border: 1.5px solid #FBE3EA">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B8436B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg>
+        <span style="font-size: 13px; font-weight: 700">Sincronizar</span></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1880}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
