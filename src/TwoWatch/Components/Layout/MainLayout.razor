@@ -1,16 +1,20 @@
 @inherits LayoutComponentBase
 
 <div class="mm-decor" aria-hidden="true">
-    <div class="mm-bg" style="right:4%;top:56%;--r:-6deg"><Mascota Cat="true" Pixel="true" /></div>
-    <div class="mm-bg" style="right:15%;top:54%;--r:5deg"><Mascota Cat="false" Pixel="true" /></div>
-    <div class="mm-bg" style="right:25%;top:60%;--r:-4deg"><Mascota Cat="true" Pixel="true" /></div>
-    <div class="mm-bg" style="right:9%;top:68%;--r:6deg"><Mascota Cat="false" Pixel="true" /></div>
-    <div class="mm-bg" style="right:19%;top:72%;--r:-5deg"><Mascota Cat="true" Pixel="true" /></div>
-    <div class="mm-bg" style="left:40%;top:78%;--r:5deg"><Mascota Cat="false" Pixel="true" /></div>
-    <div class="mm-bg" style="left:49%;top:75%;--r:-4deg"><Mascota Cat="true" Pixel="true" /></div>
-    <div class="mm-bg" style="left:58%;top:79%;--r:6deg"><Mascota Cat="false" Pixel="true" /></div>
-    <div class="mm-bg" style="left:67%;top:76%;--r:-6deg"><Mascota Cat="true" Pixel="true" /></div>
-
+    @* Animalicos desperdigados: cada uno cae en un punto al azar dentro de su celda (semilla fija => siempre igual). *@
+    @{ var rnd = new Random(11); }
+    @for (var r = 0; r < Rows; r++)
+    {
+        for (var c = 0; c < Cols; c++)
+        {
+            if (rnd.NextDouble() < 0.12) continue;
+            var left = c * CellW + rnd.NextDouble() * (CellW - 6);
+            var top = r * CellH + rnd.NextDouble() * (CellH - 8);
+            var rot = rnd.Next(-14, 15);
+            var scale = 0.75 + rnd.NextDouble() * 0.6;
+            <div class="mm-bg" style="left:@F(left)%;top:@F(top)%;--r:@(rot)deg;--k:@F(scale);animation-delay:-@(F(rnd.NextDouble() * 5))s"><Mascota Cat="@(rnd.Next(2) == 0)" Pixel="true" /></div>
+        }
+    }
 </div>
 
 @Body
@@ -28,3 +32,9 @@
     Uy, algo ha fallado.
     <a href=".">Recargar</a>
 </div>
+
+@code {
+    private const int Rows = 7, Cols = 10;
+    private const double CellW = 10, CellH = 13.5;
+    private static string F(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}
