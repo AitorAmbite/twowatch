@@ -33,7 +33,7 @@ function pixelHearts() {
     h.style.animationDelay = (Math.random() * 0.7) + 's';
     layer.appendChild(h);
   }
-  document.body.appendChild(layer);
+  (document.fullscreenElement ?? document.body).appendChild(layer);
   setTimeout(() => layer.remove(), 3200);
 }
 
@@ -139,7 +139,7 @@ export async function start(ref, hostId) {
     const p = new YT.Player(mount, {
       host: 'https://www.youtube-nocookie.com',
       width: '100%', height: '100%',
-      playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+      playerVars: { playsinline: 1, rel: 0, fs: 0, origin: location.origin },
       events: { onReady: () => res(p), onStateChange },
     });
   });
@@ -171,6 +171,12 @@ export async function start(ref, hostId) {
   const s = await connection.invoke('GetState');
   dotnet.invokeMethodAsync('OnState', s);
   applySnapshot(s);
+}
+
+// Pantalla completa del contenedor (no del iframe) para que Fuma y los corazones se vean encima.
+export function toggleFullscreen() {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  return document.querySelector('.mm-screen')?.requestFullscreen?.().catch(() => {});
 }
 
 export function invoke(method, ...args) {
