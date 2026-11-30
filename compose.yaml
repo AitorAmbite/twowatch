@@ -1,9 +1,9 @@
 services:
   web:
     build: .
-    # Sin "ports": en servidor (Coolify) la app solo es accesible por el proxy, por el puerto interno 8080.
-    expose:
-      - "8080"
+    ports:
+      # Puerto del servidor (red local) -> 8080 dentro del contenedor. Cambia TWOWATCH_PORT si 8095 está ocupado.
+      - "${TWOWATCH_PORT:-8095}:8080"
     environment:
       TWOWATCH_ACCESS_CODE: ${TWOWATCH_ACCESS_CODE:?define TWOWATCH_ACCESS_CODE en .env}
     volumes:
