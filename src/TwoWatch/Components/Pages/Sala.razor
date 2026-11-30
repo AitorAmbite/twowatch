@@ -33,6 +33,9 @@
         <div class="mm-frame">
             <div class="mm-screen">
                 <div id="yt-host" class="mm-yt" hidden="@(snap.VideoId is null)"></div>
+                <div id="fuma-corner" class="mm-fuma @(snap.FumaVisible ? "mm-fuma--visible" : "")" aria-hidden="true">
+                    <img src="images/fuma-cutout.png" alt="" width="565" height="542" draggable="false" />
+                </div>
                 @if (snap.VideoId is null)
                 {
                     <div class="mm-empty">
@@ -51,6 +54,7 @@
         <div class="mm-actions">
             <button type="button" class="mm-heart" @onclick='() => Call("SendHeart")'>♥ Mandar un corazón</button>
             <button type="button" class="mm-btn mm-btn--secondary" @onclick='() => Call("Next")' disabled="@(snap.Queue.Length < 2)">Siguiente vídeo</button>
+            <button type="button" class="mm-btn mm-btn--secondary" @onclick="ToggleFullscreen" disabled="@(snap.VideoId is null)">Pantalla completa</button>
             @if (IsAitor)
             {
                 <button type="button" class="mm-btn mm-btn--secondary" aria-pressed="@(snap.FumaVisible ? "true" : "false")"
@@ -97,12 +101,14 @@
     </aside>
 </main>
 
-<div id="fuma-corner" class="mm-fuma @(snap.FumaVisible ? "mm-fuma--visible" : "")" aria-hidden="true">
-    <img src="images/fuma-cutout.png" alt="" width="565" height="542" draggable="false" />
-</div>
-
 @code {
     private IJSObjectReference? module;
+
+    private async Task ToggleFullscreen()
+    {
+        if (module is not null) await module.InvokeVoidAsync("toggleFullscreen");
+    }
+
     private DotNetObjectReference<Sala>? self;
     private RoomSnapshot snap = new(0, [], -1, false, 0, [], [], []);
     private string me = "";
