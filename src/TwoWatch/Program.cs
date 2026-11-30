@@ -19,6 +19,7 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<RoomState>();
+builder.Services.AddHttpClient("youtube", c => { c.Timeout = TimeSpan.FromSeconds(5); c.MaxResponseContentBufferSize = 64 * 1024; });
 
 builder.Services.AddDbContext<AppDb>(o => o.UseSqlite($"Data Source={Path.Combine(dataDir, "twowatch.db")}"));
 builder.Services.AddScoped<AccessCodeService>();
@@ -74,7 +75,9 @@ using (var scope = app.Services.CreateScope())
     // Sin migraciones: añade la tabla si la base de datos es anterior a ella.
     db.Database.ExecuteSqlRaw("CREATE TABLE IF NOT EXISTS RoomSaves (Id INTEGER NOT NULL PRIMARY KEY, QueueJson TEXT NOT NULL, \"Index\" INTEGER NOT NULL)");
     var codes = scope.ServiceProvider.GetRequiredService<AccessCodeService>();
-    app.Services.GetRequiredService<RoomState>().Load();
+    var room = app.Services.GetRequiredService<RoomState>();
+    room.Load();
+    _ = room.FetchTitlesAsync();
     var seed = builder.Configuration["TWOWATCH_ACCESS_CODE"];
     if (!string.IsNullOrWhiteSpace(seed)) await codes.SetAsync(seed);
     else if (!await codes.AnyAsync())

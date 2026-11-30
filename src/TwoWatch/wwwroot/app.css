@@ -59,7 +59,8 @@ h1, h2 { font-family: var(--mm-font-display); font-weight: 800; margin: 0; }
 .mm-empty { position: relative; }
 .mm-notice { padding: 10px 14px; border-radius: var(--mm-radius-md); background: var(--mm-mantequilla); font-size: 14px; font-weight: 700; }
 .mm-toast { align-self: flex-start; padding: 14px 16px; border-radius: var(--mm-radius-md); background: var(--mm-nata); box-shadow: var(--mm-shadow-soft); font-weight: 700; font-size: 14px; }
-.mm-queue img { border-radius: var(--mm-radius-sm); object-fit: cover; }
+.mm-queue span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.mm-queue img { flex: none; border-radius: var(--mm-radius-sm); object-fit: cover; }
 .mm-note strong { display: block; font-size: 12px; color: var(--mm-malva); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .mm-yt[hidden] { display: none; }

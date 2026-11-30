@@ -37,6 +37,7 @@ public class RoomHub(RoomState room) : Hub<IRoomClient>
         var id = YouTubeId.Parse(url);
         if (id is null || !room.Add(id)) return false;
         await Clients.All.State(room.Snapshot());
+        _ = room.FetchTitlesAsync();
         return true;
     }
 
