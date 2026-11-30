@@ -10,6 +10,33 @@ let desired = null; // estado que pide la sala; se borra cuando el usuario actú
 let currentRev = -1, pauseAfterLoad = false, mutedByUs = false, lastT = 0;
 
 const now = () => Date.now();
+
+// Corazones pixel art que aparecen flotando; solo decoración, sin texto.
+const HEART = ['01100110','11111111','11111111','11111111','01111110','00111100','00011000'];
+const HEART_COLORS = ['#e8557f', '#f7a8c4', '#c93a6a', '#ffd1e1'];
+function heartSvg(color) {
+  const rects = HEART.flatMap((row, y) => [...row].map((c, x) =>
+    c === '1' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : '')).join('');
+  return `<svg viewBox="0 0 8 7" shape-rendering="crispEdges" fill="${color}" aria-hidden="true">${rects}</svg>`;
+}
+function pixelHearts() {
+  const layer = document.createElement('div');
+  layer.className = 'mm-pixelhearts';
+  layer.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 14; i++) {
+    const h = document.createElement('span');
+    h.className = 'mm-pixelheart';
+    h.innerHTML = heartSvg(HEART_COLORS[i % HEART_COLORS.length]);
+    h.style.left = (5 + Math.random() * 90) + '%';
+    h.style.setProperty('--s', (20 + Math.floor(Math.random() * 3) * 14) + 'px');
+    h.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
+    h.style.animationDelay = (Math.random() * 0.7) + 's';
+    layer.appendChild(h);
+  }
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 3200);
+}
+
 const S = { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 };
 
 function expect(kind, ms = 4000) { expected = kind; expectedUntil = now() + ms; }
@@ -133,7 +160,7 @@ export async function start(ref, hostId) {
   connection.on('State', s => { dotnet.invokeMethodAsync('OnState', s); applySnapshot(s); });
   connection.on('Playback', applyPlayback);
   connection.on('NoteAdded', n => dotnet.invokeMethodAsync('OnNote', n));
-  connection.on('Heart', name => dotnet.invokeMethodAsync('OnHeart', name));
+  connection.on('Heart', () => pixelHearts());
   connection.onreconnected(async () => {
     const s = await connection.invoke('GetState');
     dotnet.invokeMethodAsync('OnState', s);
