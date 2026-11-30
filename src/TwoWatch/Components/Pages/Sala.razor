@@ -46,7 +46,7 @@
         @if (needsTap) { <span class="mm-notice" role="status">Tu navegador bloqueó el sonido automático: el vídeo va sin sonido. Pulsa el icono de volumen del reproductor para activarlo.</span> }
         <div>
             <span class="mm-label">Viendo juntos ahora</span>
-            <h1>@(snap.VideoId is null ? "Aún no hay vídeo" : $"Vídeo {snap.Index + 1} de {snap.Queue.Length}")</h1>
+            <h1>@(snap.VideoId is null ? "Aún no hay vídeo" : TitleOf(snap.Index))</h1>
         </div>
         <div class="mm-actions">
             <button type="button" class="mm-heart" @onclick='() => Call("SendHeart")'>♥ Mandar un corazón</button>
@@ -70,7 +70,7 @@
                         var n = i;
                         <li><button type="button" aria-pressed="@(n == snap.Index ? "true" : "false")" @onclick='() => Call("Select", n)'>
                             <img src="https://i.ytimg.com/vi/@snap.Queue[n]/default.jpg" alt="" width="64" height="48" loading="lazy" referrerpolicy="no-referrer" />
-                            <span>Vídeo @(n + 1)</span></button></li>
+                            <span>@(TitleOf(n))</span></button></li>
                     }
                 </ul>
             }
@@ -94,7 +94,7 @@
 @code {
     private IJSObjectReference? module;
     private DotNetObjectReference<Sala>? self;
-    private RoomSnapshot snap = new(0, [], -1, false, 0, [], []);
+    private RoomSnapshot snap = new(0, [], -1, false, 0, [], [], []);
     private string me = "";
     private string url = "", note = "";
     private string? error, toast;
@@ -112,6 +112,9 @@
         module = await JS.InvokeAsync<IJSObjectReference>("import", "./sala.js");
         await module.InvokeVoidAsync("start", self, "yt-host");
     }
+
+    private string TitleOf(int i) =>
+        i < snap.Titles.Length && snap.Titles[i] != "" ? snap.Titles[i] : $"Vídeo {i + 1}";
 
     private async Task Call(string method, params object[] args) =>
         await module!.InvokeVoidAsync("invoke", [method, .. args]);

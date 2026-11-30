@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.SignalR;
 using TwoWatch.Data;
 
 namespace TwoWatch.Rooms;
@@ -6,19 +7,20 @@ namespace TwoWatch.Rooms;
 public record Note(string Name, string Text, DateTime AtUtc);
 
 public record RoomSnapshot(
-    int Rev, string[] Queue, int Index, bool IsPlaying, double Position, string[] Online, Note[] Notes)
+    int Rev, string[] Queue, int Index, bool IsPlaying, double Position, string[] Online, Note[] Notes, string[] Titles)
 {
     public string? VideoId => Index >= 0 && Index < Queue.Length ? Queue[Index] : null;
 }
 
 /// <summary>Estado único de la sala, en memoria y compartido por todas las conexiones.</summary>
-public class RoomState(IServiceScopeFactory scopes)
+public class RoomState(IServiceScopeFactory scopes, IHttpClientFactory http, IHubContext<RoomHub, IRoomClient> hub, ILogger<RoomState> log)
 {
     private const int MaxQueue = 50, MaxNotes = 50;
     private readonly object gate = new();
     private readonly List<string> queue = [];
     private readonly List<Note> notes = [];
     private readonly Dictionary<string, string> online = []; // connectionId -> nombre
+    private readonly Dictionary<string, string> titles = []; // videoId -> título de YouTube
     private int index = -1;
     private int rev; // sube al cambiar de vídeo: los clientes solo recargan el reproductor si cambia
     private bool playing;
@@ -52,13 +54,65 @@ public class RoomState(IServiceScopeFactory scopes)
         db.SaveChanges();
     }
 
+    private readonly SemaphoreSlim fetching = new(1, 1);
+    private readonly Dictionary<string, DateTime> failedUntil = []; // caché negativa: no reintentar al instante
+
+    /// <summary>Busca (sin clave de API, vía oEmbed) los títulos que falten y avisa a los clientes.</summary>
+    public async Task FetchTitlesAsync()
+    {
+        if (!await fetching.WaitAsync(0)) return; // ya hay una búsqueda en curso
+        try
+        {
+            string[] missing;
+            lock (gate)
+                missing = queue.Where(id => !titles.ContainsKey(id)
+                    && failedUntil.GetValueOrDefault(id) < DateTime.UtcNow).Distinct().ToArray();
+            if (missing.Length == 0) return;
+            var client = http.CreateClient("youtube");
+            var found = false;
+            foreach (var id in missing)
+            {
+                try
+                {
+                    using var doc = await JsonDocument.ParseAsync(await client.GetStreamAsync(
+                        $"https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v={id}"));
+                    var title = Clean(doc.RootElement.GetProperty("title").GetString());
+                    lock (gate)
+                    {
+                        if (title.Length == 0) { failedUntil[id] = DateTime.UtcNow.AddMinutes(10); continue; }
+                        titles[id] = title;
+                    }
+                    found = true;
+                }
+                catch (Exception e)
+                {
+                    lock (gate) failedUntil[id] = DateTime.UtcNow.AddMinutes(10);
+                    log.LogDebug(e, "Sin título para {Id}", id);
+                }
+            }
+            if (found) await hub.Clients.All.State(Snapshot());
+        }
+        catch (Exception e) { log.LogWarning(e, "Fallo al obtener títulos"); }
+        finally { fetching.Release(); }
+    }
+
+    /// <summary>Quita caracteres de control/bidi y recorta sin partir pares subrogados.</summary>
+    private static string Clean(string? t)
+    {
+        var chars = (t ?? "").Where(c => !char.IsControl(c) && c is not ('\u200E' or '\u200F' or (>= '\u202A' and <= '\u202E') or (>= '\u2066' and <= '\u2069')));
+        var r = new string(chars.ToArray()).Trim();
+        if (r.Length > 200) { r = r[..200]; if (char.IsHighSurrogate(r[^1])) r = r[..^1]; }
+        return r;
+    }
+
     private double PositionNow() => playing ? position + (DateTime.UtcNow - updatedAt).TotalSeconds : position;
 
     public RoomSnapshot Snapshot()
     {
         lock (gate)
             return new(rev, queue.ToArray(), index, playing, PositionNow(),
-                online.Values.Distinct().Order().ToArray(), notes.ToArray());
+                online.Values.Distinct().Order().ToArray(), notes.ToArray(),
+                queue.Select(id => titles.GetValueOrDefault(id, "")).ToArray());
     }
 
     public void Connect(string connectionId, string name) { lock (gate) online[connectionId] = name; }
