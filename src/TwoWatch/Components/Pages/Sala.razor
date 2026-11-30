@@ -51,6 +51,11 @@
         <div class="mm-actions">
             <button type="button" class="mm-heart" @onclick='() => Call("SendHeart")'>♥ Mandar un corazón</button>
             <button type="button" class="mm-btn mm-btn--secondary" @onclick='() => Call("Next")' disabled="@(snap.Queue.Length < 2)">Siguiente vídeo</button>
+            @if (IsAitor)
+            {
+                <button type="button" class="mm-btn mm-btn--secondary" aria-pressed="@(showFuma ? "true" : "false")"
+                        aria-controls="fuma-corner" @onclick="() => showFuma = !showFuma">@(showFuma ? "Ocultar a Fuma" : "Asomar a Fuma")</button>
+            }
         </div>
         @if (toast is not null) { <div class="mm-toast" role="status">@toast</div> }
     </section>
@@ -92,6 +97,13 @@
     </aside>
 </main>
 
+@if (IsAitor)
+{
+    <div id="fuma-corner" class="mm-fuma @(showFuma ? "mm-fuma--visible" : "")" aria-hidden="true">
+        <img src="images/fuma-cutout.png" alt="" width="565" height="542" draggable="false" />
+    </div>
+}
+
 @code {
     private IJSObjectReference? module;
     private DotNetObjectReference<Sala>? self;
@@ -100,6 +112,8 @@
     private string url = "", note = "";
     private string? error, toast;
     private bool needsTap, confirmClear;
+    private bool showFuma;
+    private bool IsAitor => string.Equals(me, "aitor", StringComparison.OrdinalIgnoreCase);
 
     protected override async Task OnInitializedAsync()
     {
