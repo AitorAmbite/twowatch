@@ -32,7 +32,7 @@
     <section class="mm-stage">
         <div class="mm-frame">
             <div class="mm-screen">
-                <div id="yt-host" class="mm-yt"></div>
+                <div id="yt-host" class="mm-yt" hidden="@(snap.VideoId is null)"></div>
                 @if (snap.VideoId is null)
                 {
                     <div class="mm-empty">
