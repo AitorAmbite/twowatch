@@ -1,6 +1,6 @@
 {
-  "scanned_at": "2026-11-30T12:00:00Z",
-  "tools_unavailable": ["npm audit (no aplica)", "trivy/docker scout (no ejecutados)"],
+  "scanned_at": "2026-11-30T15:00:00Z",
+  "tools_unavailable": ["npm audit (no aplica)", "trivy/docker scout (no ejecutados)", "captura del frontend (no aportada)"],
   "findings": [
     {
       "id": "SEC-001",
@@ -10,44 +10,56 @@
       "file": "src/TwoWatch/Rooms/RoomHub.cs:23",
       "cve": null,
       "package": null,
-      "description": "OnConnectedAsync lanza FetchTitlesAsync fire-and-forget en cada conexión. No hay control de ejecución en curso ni negativa en caché: vídeos sin título (privados, borrados, no incrustables, 404) se reintentan en cada conexión, y varias conexiones simultáneas lanzan N fetches concurrentes sobre los mismos IDs (hasta 50 peticiones secuenciales de 5s cada una). Un usuario autenticado que reconecte en bucle puede generar tráfico saliente masivo hacia youtube.com (riesgo de rate-limit/bloqueo de IP) y acumular tareas.",
-      "fix": "Serializar con SemaphoreSlim/Lazy o flag 'en curso' (Interlocked), guardar negativas con caducidad (p.ej. 10 min) y no disparar el fetch en OnConnectedAsync, solo en Add/arranque.",
-      "status": "open"
+      "description": "Corregido: FetchTitlesAsync usa SemaphoreSlim(1,1) con WaitAsync(0) (RoomState.cs:57,63), caché negativa de 10 min (failedUntil, líneas 58,69,82,89) y OnConnectedAsync ya no dispara el fetch (RoomHub.cs:19-24).",
+      "fix": "Ninguno.",
+      "status": "fixed"
     },
     {
       "id": "SEC-002",
       "severity": "LOW",
       "category": "code",
       "title": "Excepciones no observadas en tareas fire-and-forget",
-      "file": "src/TwoWatch/Rooms/RoomState.cs:75",
+      "file": "src/TwoWatch/Rooms/RoomState.cs:95",
       "cve": null,
       "package": null,
-      "description": "El try/catch solo cubre la petición. hub.Clients.All.State(...) (línea 75), CreateClient y la primera consulta quedan fuera; si fallan, la excepción va a una Task descartada (RoomHub.cs:23,41; Program.cs:80) y pasa inadvertida. Además la petición no limita el tamaño de respuesta (GetStreamAsync sin MaxResponseContentBufferSize); el host es fijo y se parsea en streaming, por lo que el riesgo es bajo.",
-      "fix": "Envolver todo el cuerpo de FetchTitlesAsync en try/catch con log, y usar un HttpRequestMessage con límite (MaxResponseContentBufferSize en el cliente, p.ej. 64 KB) y CancellationToken.",
-      "status": "open"
+      "description": "Corregido: try/catch externo con log (RoomState.cs:95) y MaxResponseContentBufferSize=64 KB + Timeout 5s (Program.cs:22).",
+      "fix": "Ninguno.",
+      "status": "fixed"
     },
     {
       "id": "SEC-003",
       "severity": "LOW",
       "category": "code",
       "title": "Título externo sin normalizar (caracteres de control/bidi)",
-      "file": "src/TwoWatch/Rooms/RoomState.cs:70",
+      "file": "src/TwoWatch/Rooms/RoomState.cs:100",
       "cve": null,
       "package": null,
-      "description": "El título se trunca a 200 caracteres pero no se filtran caracteres de control ni de dirección Unicode. Razor codifica HTML en Sala.razor:49 y :73, así que NO hay XSS; solo posible suplantación visual por un título malicioso de un tercero. Truncar con title[..200] puede además partir un par subrogado.",
-      "fix": "Eliminar char.IsControl y marcas bidi (U+202A-202E, U+2066-2069) antes de guardar.",
-      "status": "open"
+      "description": "Corregido: Clean() elimina control y bidi y recorta sin partir subrogados (RoomState.cs:100-106).",
+      "fix": "Ninguno.",
+      "status": "fixed"
     },
     {
       "id": "SEC-004",
       "severity": "INFO",
       "category": "code",
       "title": "SSRF/inyección en URL descartados",
-      "file": "src/TwoWatch/Rooms/RoomState.cs:68",
+      "file": "src/TwoWatch/Rooms/RoomState.cs:78",
       "cve": null,
       "package": null,
-      "description": "El id interpolado en la URL solo puede venir de YouTubeId.Parse (Rooms/YouTubeId.cs:26) o de Load() filtrado con IsValid (RoomState.cs:39); ambos exigen ^[A-Za-z0-9_-]{11}$, sin caracteres de URL. Host fijo https://www.youtube.com. El diccionario titles se accede siempre bajo lock(gate) y está acotado por la cola (máx. 50, sin eliminación). dotnet list package --vulnerable: sin paquetes vulnerables.",
+      "description": "El id interpolado solo viene de YouTubeId.Parse o Load() filtrado con IsValid (^[A-Za-z0-9_-]{11}$). Host fijo. dotnet list package --vulnerable: sin paquetes vulnerables (re-ejecutado).",
       "fix": "Ninguno requerido.",
+      "status": "open"
+    },
+    {
+      "id": "SEC-005",
+      "severity": "LOW",
+      "category": "code",
+      "title": "Clear() sin límite ni condición de carrera con FetchTitlesAsync en curso",
+      "file": "src/TwoWatch/Rooms/RoomState.cs:148",
+      "cve": null,
+      "package": null,
+      "description": "Clear() es correcto en locks (mutación bajo gate, Persist fuera, igual que Add/Select). Pero: (a) un fetch en curso que empezó antes del Clear escribe titles/failedUntil de IDs que ya no están en la cola (líneas 83,89), así que los diccionarios pueden crecer sin cota con ciclos Add/Clear de un usuario autenticado (crecimiento muy lento: limitado por 5s/petición y semáforo). (b) Si se añade un vídeo mientras hay un fetch en curso, WaitAsync(0) retorna y ese vídeo nuevo queda sin título hasta el siguiente Add (ya no hay fetch en OnConnected). (c) Cualquier usuario autenticado puede vaciar la lista de ambos sin confirmación en servidor (la confirmación es solo UI); aceptable en app de 2 usuarios, pero sin rate-limit. Persist concurrente puede escribir fuera de orden (preexistente).",
+      "fix": "En el fetch, guardar solo si queue.Contains(id) bajo lock; al terminar, repetir el bucle si quedan IDs sin título; opcional: podar titles/failedUntil a los IDs de la cola.",
       "status": "open"
     }
   ]

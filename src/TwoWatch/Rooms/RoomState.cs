@@ -63,34 +63,35 @@ public class RoomState(IServiceScopeFactory scopes, IHttpClientFactory http, IHu
         if (!await fetching.WaitAsync(0)) return; // ya hay una búsqueda en curso
         try
         {
-            string[] missing;
-            lock (gate)
-                missing = queue.Where(id => !titles.ContainsKey(id)
-                    && failedUntil.GetValueOrDefault(id) < DateTime.UtcNow).Distinct().ToArray();
-            if (missing.Length == 0) return;
             var client = http.CreateClient("youtube");
-            var found = false;
-            foreach (var id in missing)
+            // Repite mientras queden vídeos sin título (p. ej. añadidos durante la búsqueda).
+            for (var pass = 0; pass < 5; pass++)
             {
-                try
+                string[] missing;
+                lock (gate)
+                    missing = queue.Where(id => !titles.ContainsKey(id)
+                        && failedUntil.GetValueOrDefault(id) < DateTime.UtcNow).Distinct().ToArray();
+                if (missing.Length == 0) return;
+                var found = false;
+                foreach (var id in missing)
                 {
-                    using var doc = await JsonDocument.ParseAsync(await client.GetStreamAsync(
-                        $"https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v={id}"));
-                    var title = Clean(doc.RootElement.GetProperty("title").GetString());
+                    string title = "";
+                    try
+                    {
+                        using var doc = await JsonDocument.ParseAsync(await client.GetStreamAsync(
+                            $"https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v={id}"));
+                        title = Clean(doc.RootElement.GetProperty("title").GetString());
+                    }
+                    catch (Exception e) { log.LogDebug(e, "Sin título para {Id}", id); }
                     lock (gate)
                     {
-                        if (title.Length == 0) { failedUntil[id] = DateTime.UtcNow.AddMinutes(10); continue; }
-                        titles[id] = title;
+                        if (!queue.Contains(id)) continue; // la lista cambió mientras tanto
+                        if (title.Length == 0) failedUntil[id] = DateTime.UtcNow.AddMinutes(10);
+                        else { titles[id] = title; found = true; }
                     }
-                    found = true;
                 }
-                catch (Exception e)
-                {
-                    lock (gate) failedUntil[id] = DateTime.UtcNow.AddMinutes(10);
-                    log.LogDebug(e, "Sin título para {Id}", id);
-                }
+                if (found) await hub.Clients.All.State(Snapshot());
             }
-            if (found) await hub.Clients.All.State(Snapshot());
         }
         catch (Exception e) { log.LogWarning(e, "Fallo al obtener títulos"); }
         finally { fetching.Release(); }
@@ -143,6 +144,16 @@ public class RoomState(IServiceScopeFactory scopes, IHttpClientFactory http, IHu
         lock (gate) ok = SelectLocked(i);
         if (ok) Persist();
         return ok;
+    }
+
+    public void Clear()
+    {
+        lock (gate)
+        {
+            queue.Clear(); titles.Clear(); failedUntil.Clear();
+            index = -1; rev++; playing = false; position = 0; updatedAt = DateTime.UtcNow;
+        }
+        Persist();
     }
 
     public bool Next()

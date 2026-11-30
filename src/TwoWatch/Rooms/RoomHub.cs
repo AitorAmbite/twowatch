@@ -46,6 +46,12 @@ public class RoomHub(RoomState room) : Hub<IRoomClient>
         if (room.Select(index)) await Clients.All.State(room.Snapshot());
     }
 
+    public async Task Clear()
+    {
+        room.Clear();
+        await Clients.All.State(room.Snapshot());
+    }
+
     public async Task Next()
     {
         if (room.Next()) await Clients.All.State(room.Snapshot());

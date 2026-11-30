@@ -73,6 +73,7 @@
                             <span>@(TitleOf(n))</span></button></li>
                     }
                 </ul>
+                <button type="button" class="mm-btn mm-btn--ghost mm-btn--sm" @onclick="ClearList">@(confirmClear ? "¿Seguro? Pulsa otra vez" : "Vaciar lista")</button>
             }
         </div>
 
@@ -98,7 +99,7 @@
     private string me = "";
     private string url = "", note = "";
     private string? error, toast;
-    private bool needsTap;
+    private bool needsTap, confirmClear;
 
     protected override async Task OnInitializedAsync()
     {
@@ -126,6 +127,13 @@
         if (ok) url = "";
     }
 
+    private async Task ClearList()
+    {
+        if (!confirmClear) { confirmClear = true; return; }
+        confirmClear = false;
+        await Call("Clear");
+    }
+
     private async Task SendNote()
     {
         if (string.IsNullOrWhiteSpace(note)) return;
@@ -133,7 +141,7 @@
         note = "";
     }
 
-    [JSInvokable] public Task OnState(RoomSnapshot s) => InvokeAsync(() => { snap = s; StateHasChanged(); });
+    [JSInvokable] public Task OnState(RoomSnapshot s) => InvokeAsync(() => { snap = s; if (s.Queue.Length == 0) confirmClear = false; StateHasChanged(); });
     [JSInvokable] public Task OnNote(Note n) => InvokeAsync(() =>
     {
         snap = snap with { Notes = [.. snap.Notes, n] };

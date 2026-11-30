@@ -64,7 +64,12 @@ function applyPlayback(isPlaying, pos) {
 
 function applySnapshot(s, force = false) {
   const id = s.queue[s.index] ?? null;
-  if (!player?.loadVideoById || !id) return;
+  if (!player?.loadVideoById) return;
+  if (!id) {
+    // Lista vaciada: detiene el reproductor para que no siga sonando el vídeo anterior.
+    if (s.rev !== currentRev) { currentRev = s.rev; quiet(2500); expected = null; try { player.stopVideo(); } catch {} }
+    return;
+  }
   // Solo se recarga al cambiar de vídeo (rev). Cambios de presencia no tocan el reproductor.
   if (!force && s.rev === currentRev) return;
   currentRev = s.rev;
