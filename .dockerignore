@@ -8,3 +8,4 @@ Dockerfile
 compose.yaml
 .env
 **/data
+compose.override.yaml
