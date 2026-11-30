@@ -139,7 +139,7 @@ export async function start(ref, hostId) {
     const p = new YT.Player(mount, {
       host: 'https://www.youtube-nocookie.com',
       width: '100%', height: '100%',
-      playerVars: { playsinline: 1, rel: 0, fs: 0, origin: location.origin },
+      playerVars: { playsinline: 1, rel: 0, origin: location.origin },
       events: { onReady: () => res(p), onStateChange },
     });
   });
