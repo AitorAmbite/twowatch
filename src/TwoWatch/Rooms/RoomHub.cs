@@ -75,9 +75,6 @@ public class RoomHub(RoomState room) : Hub<IRoomClient>
 
     public async Task ToggleFuma()
     {
-        if (!string.Equals(UserName, "aitor", StringComparison.OrdinalIgnoreCase))
-            throw new HubException("Solo aitor puede asomar u ocultar a Fuma.");
-
         room.ToggleFuma();
         await Clients.All.State(room.Snapshot());
     }
