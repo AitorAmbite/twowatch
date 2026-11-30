@@ -173,12 +173,6 @@ export async function start(ref, hostId) {
   applySnapshot(s);
 }
 
-// Pantalla completa del contenedor (no del iframe) para que Fuma y los corazones se vean encima.
-export function toggleFullscreen() {
-  if (document.fullscreenElement) return document.exitFullscreen();
-  return document.querySelector('.mm-screen')?.requestFullscreen?.().catch(() => {});
-}
-
 export function invoke(method, ...args) {
   return connection.invoke(method, ...args);
 }

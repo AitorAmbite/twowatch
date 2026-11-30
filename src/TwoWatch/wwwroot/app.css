@@ -55,7 +55,6 @@ h1, h2 { font-family: var(--mm-font-display); font-weight: 800; margin: 0; }
 .mm-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mm-menta-punto); }
 .mm-btn--sm { height: 36px; padding: 0 12px; font-size: 14px; }
 .mm-yt { position: absolute; inset: 0; }
-.mm-screen:fullscreen { aspect-ratio: auto; border-radius: 0; }
 .mm-yt iframe { width: 100%; height: 100%; border: 0; }
 .mm-empty { position: relative; }
 .mm-notice { padding: 10px 14px; border-radius: var(--mm-radius-md); background: var(--mm-mantequilla); font-size: 14px; font-weight: 700; }
@@ -94,8 +93,16 @@ h1, h2 { font-family: var(--mm-font-display); font-weight: 800; margin: 0; }
 .mm-pixelhearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
 /* Se asoma por la esquina sin bloquear los controles ni ampliar la página. */
 .mm-fuma { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 40; }
-.mm-fuma img { position: absolute; right: 0; bottom: 0; width: min(300px, 48vw, 48svh); height: auto; visibility: hidden; transform-origin: bottom right; transform: translate(120%, 30%) rotate(-18deg); transition: transform .55s cubic-bezier(.22, 1, .36, 1), visibility .55s; }
-.mm-fuma--visible img { visibility: visible; transform: translate(22%, 0) rotate(-18deg); }
+.mm-fuma { --fx: 22%; --fy: 0%; --hx: 120%; --hy: 30%; --rot: -18deg; }
+.mm-fuma img { position: absolute; right: 0; bottom: 0; width: min(300px, 48vw, 48svh); height: auto; visibility: hidden; transform-origin: bottom right; transform: translate(var(--hx), var(--hy)) rotate(var(--rot)); transition: transform .55s cubic-bezier(.22, 1, .36, 1), visibility .55s; }
+.mm-fuma--visible img { visibility: visible; transform: translate(var(--fx), var(--fy)) rotate(var(--rot)); }
+/* Esquinas: la imagen se ancla en cada una y rota hacia dentro de la pantalla. */
+.mm-fuma--c1 { --fx: -22%; --hx: -120%; --rot: 18deg; }
+.mm-fuma--c1 img { right: auto; left: 0; transform-origin: bottom left; }
+/* Las esquinas de arriba son las de abajo giradas 180° (Fuma asoma boca abajo). */
+.mm-fuma--c2 { transform: rotate(180deg); }
+.mm-fuma--c3 { --fx: -22%; --hx: -120%; --rot: 18deg; transform: rotate(180deg); }
+.mm-fuma--c3 img { right: auto; left: 0; transform-origin: bottom left; }
 .mm-pixelheart { position: absolute; bottom: -40px; width: var(--s); opacity: 0; animation: mm-heart-rise 2.4s steps(14) forwards; }
 .mm-pixelheart svg { display: block; width: 100%; }
 @keyframes mm-heart-rise {

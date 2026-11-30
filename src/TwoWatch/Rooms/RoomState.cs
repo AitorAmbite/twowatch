@@ -11,6 +11,7 @@ public record RoomSnapshot(
 {
     public string? VideoId => Index >= 0 && Index < Queue.Length ? Queue[Index] : null;
     public bool FumaVisible { get; init; }
+    public int FumaCorner { get; init; } // 0 = abajo-der, 1 = abajo-izq, 2 = arriba-izq, 3 = arriba-der
 }
 
 /// <summary>Estado único de la sala, en memoria y compartido por todas las conexiones.</summary>
@@ -26,6 +27,7 @@ public class RoomState(IServiceScopeFactory scopes, IHttpClientFactory http, IHu
     private int rev; // sube al cambiar de vídeo: los clientes solo recargan el reproductor si cambia
     private bool playing;
     private bool fumaVisible;
+    private int fumaCorner;
     private double position;
     private DateTime updatedAt = DateTime.UtcNow;
 
@@ -115,10 +117,18 @@ public class RoomState(IServiceScopeFactory scopes, IHttpClientFactory http, IHu
         lock (gate)
             return new(rev, queue.ToArray(), index, playing, PositionNow(),
                 online.Values.Distinct().Order().ToArray(), notes.ToArray(),
-                queue.Select(id => titles.GetValueOrDefault(id, "")).ToArray()) { FumaVisible = fumaVisible };
+                queue.Select(id => titles.GetValueOrDefault(id, "")).ToArray()) { FumaVisible = fumaVisible, FumaCorner = fumaCorner };
     }
 
-    public void ToggleFuma() { lock (gate) fumaVisible = !fumaVisible; }
+    public void ToggleFuma()
+    {
+        lock (gate)
+        {
+            fumaVisible = !fumaVisible;
+            // Al asomar, esquina aleatoria distinta de la anterior.
+            if (fumaVisible) fumaCorner = (fumaCorner + Random.Shared.Next(1, 4)) % 4;
+        }
+    }
 
     public void Connect(string connectionId, string name) { lock (gate) online[connectionId] = name; }
     public void Disconnect(string connectionId) { lock (gate) online.Remove(connectionId); }
