@@ -10,6 +10,7 @@ public record RoomSnapshot(
     int Rev, string[] Queue, int Index, bool IsPlaying, double Position, string[] Online, Note[] Notes, string[] Titles)
 {
     public string? VideoId => Index >= 0 && Index < Queue.Length ? Queue[Index] : null;
+    public bool FumaVisible { get; init; }
 }
 
 /// <summary>Estado único de la sala, en memoria y compartido por todas las conexiones.</summary>
@@ -24,6 +25,7 @@ public class RoomState(IServiceScopeFactory scopes, IHttpClientFactory http, IHu
     private int index = -1;
     private int rev; // sube al cambiar de vídeo: los clientes solo recargan el reproductor si cambia
     private bool playing;
+    private bool fumaVisible;
     private double position;
     private DateTime updatedAt = DateTime.UtcNow;
 
@@ -113,8 +115,10 @@ public class RoomState(IServiceScopeFactory scopes, IHttpClientFactory http, IHu
         lock (gate)
             return new(rev, queue.ToArray(), index, playing, PositionNow(),
                 online.Values.Distinct().Order().ToArray(), notes.ToArray(),
-                queue.Select(id => titles.GetValueOrDefault(id, "")).ToArray());
+                queue.Select(id => titles.GetValueOrDefault(id, "")).ToArray()) { FumaVisible = fumaVisible };
     }
+
+    public void ToggleFuma() { lock (gate) fumaVisible = !fumaVisible; }
 
     public void Connect(string connectionId, string name) { lock (gate) online[connectionId] = name; }
     public void Disconnect(string connectionId) { lock (gate) online.Remove(connectionId); }
