@@ -1,5 +1,0 @@
-# Solo para desarrollo local (docker compose lo carga solo). En Coolify NO se usa.
-services:
-  web:
-    ports:
-      - "8080:8080"
