@@ -147,14 +147,6 @@
         snap = snap with { Notes = [.. snap.Notes, n] };
         StateHasChanged();
     });
-    [JSInvokable] public Task OnHeart(string name) => InvokeAsync(async () =>
-    {
-        toast = $"♥ {name} te manda un corazón";
-        StateHasChanged();
-        await Task.Delay(3000);
-        toast = null;
-        StateHasChanged();
-    });
     [JSInvokable] public Task OnNeedsTap(bool value) => InvokeAsync(() => { needsTap = value; StateHasChanged(); });
 
     public async ValueTask DisposeAsync()
