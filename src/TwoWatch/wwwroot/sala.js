@@ -128,6 +128,8 @@ function onStateChange(e) {
   send(kind === 'play', player.getCurrentTime());
 }
 
+let frameObserver;
+
 export async function start(ref, hostId) {
   dotnet = ref;
   await loadYT();
@@ -143,6 +145,13 @@ export async function start(ref, hostId) {
       events: { onReady: () => res(p), onStateChange },
     });
   });
+
+  // La lista de vídeos nunca crece más que el marco del reproductor.
+  const frame = host.closest('.mm-frame');
+  if (frame) {
+    frameObserver = new ResizeObserver(() => document.documentElement.style.setProperty('--mm-frame-h', frame.offsetHeight + 'px'));
+    frameObserver.observe(frame);
+  }
 
   // Detecta saltos del usuario en la barra de progreso y vigila el aviso de sonido.
   timer = setInterval(() => {
@@ -178,6 +187,7 @@ export function invoke(method, ...args) {
 }
 
 export async function stop() {
+  frameObserver?.disconnect();
   clearInterval(timer);
   try { await connection?.stop(); } catch {}
   try { player?.destroy(); } catch {}

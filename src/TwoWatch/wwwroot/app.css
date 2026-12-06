@@ -30,7 +30,14 @@ h1, h2 { font-family: var(--mm-font-display); font-weight: 800; margin: 0; }
 .mm-panel__head { display: flex; justify-content: space-between; align-items: baseline; }
 .mm-panel h2 { font-size: 28px; }
 .mm-panel .mm-script { font-size: 26px; color: var(--mm-frambuesa); }
-.mm-queue { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.mm-panel--lista { max-height: max(var(--mm-frame-h, 60vh), 360px); }
+.mm-queue { flex: 1 1 auto; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0 4px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.mm-queue { padding-right: 8px; }
+@supports (-moz-appearance: none) { .mm-queue { scrollbar-width: thin; scrollbar-color: var(--mm-rosa-lazo) var(--mm-algodon); } }
+.mm-queue::-webkit-scrollbar { width: 10px; }
+.mm-queue::-webkit-scrollbar-track { background: var(--mm-algodon); border-radius: 999px; }
+.mm-queue::-webkit-scrollbar-thumb { background: var(--mm-rosa-lazo); border-radius: 999px; border: 2px solid var(--mm-algodon); }
+.mm-queue::-webkit-scrollbar-thumb:hover { background: var(--mm-frambuesa); }
 .mm-queue button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--mm-radius-md); border: 2px solid var(--mm-algodon); background: var(--mm-nata); color: var(--mm-ciruela); font: 800 15px var(--mm-font-body); text-align: left; cursor: pointer; }
 .mm-queue button[aria-pressed="true"] { border-color: var(--mm-frambuesa); background: var(--mm-algodon); }
 .mm-muted { color: var(--mm-malva); font-size: 14px; }
